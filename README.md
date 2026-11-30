@@ -32,9 +32,6 @@ The frontend dynamically loads document metadata and step prompts from `GET /api
 2. Register the module in `server/documents/index.js` inside `REGISTRY`.
 3. (Optional) Add preset demo data in `public/js/demo.js`.
 
-## Demo
-> **[Demo GIF Placeholder]** — *Record a 20-second clip of Demo Mode running in Malayalam/Hindi and producing a printable letter.*
-
 ---
 
 ## Quick Start (Zero Config, No API Keys Needed)
