@@ -1,0 +1,215 @@
+{
+  "_comment": "SAMPLE DATA FOR HACKATHON PROTOTYPE. Public authority names and keywords are representative samples for demonstration; verify exact PIO designation and jurisdiction before filing an RTI.",
+  "authorities": [
+    {
+      "id": "pwd",
+      "names": {
+        "en": "Public Works Department (PWD) / Local Municipality",
+        "hi": "लोक निर्माण विभाग (PWD) / नगर पालिका",
+        "ml": "പൊതുമരാമത്ത് വകുപ്പ് (PWD) / മുനിസിപ്പാലിറ്റി"
+      },
+      "officePlaceholder": "[District / Sub-Division Office, City/Taluk]",
+      "keywords": {
+        "en": ["road", "pothole", "potholes", "highway", "bridge", "culvert", "footpath", "tar", "asphalt", "construction", "pwd", "repair"],
+        "hi": ["सड़क", "गड्ढा", "गड्ढे", "पुल", "मरम्मत", "निर्माण", "लोक निर्माण", "रास्ता", "खराब सड़क"],
+        "ml": ["റോഡ്", "കുഴി", "കുഴികൾ", "പാലം", "നിർമ്മാണം", "അറ്റകുറ്റപ്പണി", "പൊതുമരാമത്ത്", "ടാറിംഗ്"]
+      }
+    },
+    {
+      "id": "water",
+      "names": {
+        "en": "Water Authority / Jal Board",
+        "hi": "जल बोर्ड / पेयजल विभाग",
+        "ml": "വാട്ടർ അതോറിറ്റി / ജലസേചന വകുപ്പ്"
+      },
+      "officePlaceholder": "[Executive Engineer Office, Water Supply Division]",
+      "keywords": {
+        "en": ["water", "tap", "pipeline", "pipe", "borewell", "tank", "drinking", "leak", "sewage", "drainage", "supply"],
+        "hi": ["पानी", "नल", "पाइप", "पेयजल", "टंकी", "बोरवेल", "सप्लाई", "सीवर", "गंदा पानी"],
+        "ml": ["വെള്ളം", "കുടിവെള്ളം", "പൈപ്പ്", "ടാങ്ക്", "കിണർ", "വാട്ടർ അതോറിറ്റി", "ജലവിതരണം"]
+      }
+    },
+    {
+      "id": "electricity",
+      "names": {
+        "en": "State Electricity Board",
+        "hi": "राज्य विद्युत बोर्ड / बिजली विभाग",
+        "ml": "സംസ്ഥാന വൈദ്യുതി ബോർഡ് (KSEB)"
+      },
+      "officePlaceholder": "[Assistant Engineer Office, Electrical Section]",
+      "keywords": {
+        "en": ["electricity", "power", "light", "transformer", "meter", "bill", "wire", "pole", "outage", "blackout", "voltage"],
+        "hi": ["बिजली", "ट्रांसफार्मर", "मीटर", "बिल", "खंभा", "तार", "कटौती", "वोल्टेज", "अंधेरा"],
+        "ml": ["വൈദ്യുതി", "കറന്റ്", "ബിൽ", "മീറ്റർ", "ട്രാൻസ്ഫോർമർ", "പോസ്റ്റ്", "വൈദ്യുതി മുടക്കം"]
+      }
+    },
+    {
+      "id": "civil_supplies",
+      "names": {
+        "en": "Department of Civil Supplies & Consumer Affairs",
+        "hi": "खाद्य एवं नागरिक आपूर्ति विभाग",
+        "ml": "സിവിൽ സപ്ലൈസ് വകുപ്പ്"
+      },
+      "officePlaceholder": "[Taluk Supply Office / District Supply Officer]",
+      "keywords": {
+        "en": ["ration", "pds", "rice", "wheat", "kerosene", "sugar", "fair price", "dealer", "card", "bpl", "apl", "food"],
+        "hi": ["राशन", "राशन कार्ड", "कोटा", "चावल", "गेहूं", "मिट्टी का तेल", "डीलर", "अनाज", "बीपीएल"],
+        "ml": ["റേഷൻ", "റേഷൻ കാർഡ്", "അരി", "മണ്ണെണ്ണ", "റേഷൻ കട", "സിവിൽ സപ്ലൈസ്", "ഭക്ഷ്യധാന്യം"]
+      }
+    },
+    {
+      "id": "social_justice",
+      "names": {
+        "en": "Social Justice & Welfare Department",
+        "hi": "सामाजिक न्याय एवं कल्याण विभाग",
+        "ml": "സാമൂഹ്യനീതി വകുപ്പ്"
+      },
+      "officePlaceholder": "[District Social Welfare Office]",
+      "keywords": {
+        "en": ["pension", "widow", "old age", "disability", "handicapped", "welfare", "allowance", "senior citizen"],
+        "hi": ["पेंशन", "वृद्धावस्था", "विधवा", "विकलांग", "दिव्यांग", "भत्ता", "कल्याण"],
+        "ml": ["പെൻഷൻ", "വാർദ്ധക്യ", "വിധവ", "ഭിന്നശേഷി", "ക്ഷേമപെൻഷൻ", "സാമൂഹ്യനീതി"]
+      }
+    },
+    {
+      "id": "education",
+      "names": {
+        "en": "Department of School Education",
+        "hi": "स्कूल शिक्षा विभाग",
+        "ml": "പൊതുവിദ്യാഭ്യാസ വകുപ്പ്"
+      },
+      "officePlaceholder": "[District Education Officer (DEO) Office]",
+      "keywords": {
+        "en": ["school", "teacher", "student", "mid-day meal", "scholarship", "books", "uniform", "classroom", "exam", "college"],
+        "hi": ["स्कूल", "विद्यालय", "शिक्षक", "मास्टर", "छात्रवृत्ति", "किताब", "मध्याह्न भोजन", "परीक्षा", "पढ़ाई"],
+        "ml": ["സ്കൂൾ", "അധ്യാപകൻ", "വിദ്യാർത്ഥി", "സ്കോളർഷിപ്പ്", "ഉച്ചഭക്ഷണം", "പരീക്ഷ", "വിദ്യാഭ്യാസം"]
+      }
+    },
+    {
+      "id": "health",
+      "names": {
+        "en": "Department of Health & Family Welfare",
+        "hi": "स्वास्थ्य एवं परिवार कल्याण विभाग",
+        "ml": "ആരോഗ്യ കുടുംബക്ഷേമ വകുപ്പ്"
+      },
+      "officePlaceholder": "[Chief Medical Officer / District Hospital]",
+      "keywords": {
+        "en": ["hospital", "clinic", "phc", "doctor", "nurse", "medicine", "ambulance", "health", "treatment", "vaccine", "bed"],
+        "hi": ["अस्पताल", "दवाई", "डॉक्टर", "इलाज", "एम्बुलेंस", "स्वास्थ्य केंद्र", "टीका", "नर्स"],
+        "ml": ["ആശുപത്രി", "ഡോക്ടർ", "മരുന്ന്", "ചികിത്സ", "ആംബുലൻസ്", "ആരോഗ്യ കേന്ദ്രം", "നേഴ്സ്"]
+      }
+    },
+    {
+      "id": "revenue",
+      "names": {
+        "en": "Revenue Department / Tehsildar Office",
+        "hi": "राजस्व विभाग / तहसीलदार कार्यालय",
+        "ml": "റവന്യൂ വകുപ്പ് / തഹസിൽദാർ ഓഫീസ്"
+      },
+      "officePlaceholder": "[Tehsildar / Taluk Office]",
+      "keywords": {
+        "en": ["land", "patta", "mutation", "survey", "certificate", "caste", "income", "domicile", "revenue", "tehsildar", "village office"],
+        "hi": ["जमीन", "खसरा", "खतौनी", "पट्टा", "दाखिल खारिज", "प्रमाण पत्र", "जाति", "आय", "तहसील", "लेखपाल"],
+        "ml": ["ഭൂമി", "പട്ടയം", "സർവ്വേ", "വില്ലേജ് ഓഫീസ്", "സർട്ടിഫിക്കറ്റ്", "തഹസിൽദാർ", "വരുമാനം", "ജാതി"]
+      }
+    },
+    {
+      "id": "municipality",
+      "names": {
+        "en": "Municipal Corporation / Gram Panchayat",
+        "hi": "नगर निगम / ग्राम पंचायत",
+        "ml": "നഗരസഭ / ഗ്രാമപഞ്ചായത്ത്"
+      },
+      "officePlaceholder": "[Municipal Commissioner / Panchayat Secretary Office]",
+      "keywords": {
+        "en": ["garbage", "trash", "waste", "streetlight", "sanitation", "cleaning", "birth certificate", "death certificate", "panchayat", "municipality", "building permit"],
+        "hi": ["कचरा", "कूड़ा", "सफाई", "स्ट्रीट लाइट", "जन्म प्रमाण", "मृत्यु प्रमाण", "पंचायत", "नगर निगम", "नाली"],
+        "ml": ["മാലിന്യം", "ചവറ്", "ശുചീകരണം", "തെരുവുവിളക്ക്", "ജനന സർട്ടിഫിക്കറ്റ്", "മരണ സർട്ടിഫിക്കറ്റ്", "പഞ്ചായത്ത്", "നഗരസഭ"]
+      }
+    },
+    {
+      "id": "police",
+      "names": {
+        "en": "State Police Department",
+        "hi": "राज्य पुलिस विभाग",
+        "ml": "സംസ്ഥാന പോലീസ് വകുപ്പ്"
+      },
+      "officePlaceholder": "[Superintendent of Police / Police Station]",
+      "keywords": {
+        "en": ["police", "fir", "complaint", "theft", "crime", "station", "traffic", "verification", "passport", "investigation"],
+        "hi": ["पुलिस", "थाना", "एफआईआर", "चोरी", "शिकायत", "जांच", "ट्रैफिक", "सत्यापन"],
+        "ml": ["പോലീസ്", "സ്റ്റേഷൻ", "എഫ്ഐആർ", "പരാതി", "അന്വേഷണം", "മോഷണം", "ട്രാഫിക്"]
+      }
+    },
+    {
+      "id": "transport",
+      "names": {
+        "en": "Regional Transport Office (RTO)",
+        "hi": "क्षेत्रीय परिवहन कार्यालय (RTO)",
+        "ml": "റീജിയണൽ ട്രാൻസ്‌പോർട്ട് ഓഫീസ് (RTO)"
+      },
+      "officePlaceholder": "[Regional Transport Officer (RTO) Office]",
+      "keywords": {
+        "en": ["bus", "transport", "rto", "license", "driving", "vehicle", "registration", "permit", "auto", "fare"],
+        "hi": ["बस", "परिवहन", "लाइसेंस", "गाड़ी", "वाहन", "आरटीओ", "किराया", "परमिट"],
+        "ml": ["ബസ്", "ലൈസൻസ്", "വാഹനം", "ആർടിഒ", "യാത്ര", "പെർമിറ്റ്", "ഓട്ടോ"]
+      }
+    },
+    {
+      "id": "agriculture",
+      "names": {
+        "en": "Department of Agriculture",
+        "hi": "कृषि विभाग",
+        "ml": "കൃഷി വകുപ്പ്"
+      },
+      "officePlaceholder": "[District Agriculture Office / Krishi Bhavan]",
+      "keywords": {
+        "en": ["farm", "farmer", "crop", "seed", "fertilizer", "subsidy", "kisan", "irrigation", "compensation", "agriculture"],
+        "hi": ["किसान", "खेती", "फसल", "खाद", "बीज", "सब्सिडी", "मुआवजा", "सिंचाई", "कृषि"],
+        "ml": ["കർഷകൻ", "കൃഷി", "വിള", "വളം", "വിത്ത്", "സബ്സിഡി", "നഷ്ടപരിഹാരം", "കൃഷിഭവൻ"]
+      }
+    },
+    {
+      "id": "labour",
+      "names": {
+        "en": "Labour & Employment Department",
+        "hi": "श्रम एवं रोजगार विभाग",
+        "ml": "തൊഴിൽ വകുപ്പ്"
+      },
+      "officePlaceholder": "[District Labour Office]",
+      "keywords": {
+        "en": ["labour", "wage", "salary", "nrega", "mgnrega", "job card", "worker", "employment", "esi", "pf"],
+        "hi": ["मजदूरी", "मनरेगा", "नरेगा", "जॉब कार्ड", "मजदूर", "रोजगार", "वेतन", "श्रम"],
+        "ml": ["തൊഴിൽ", "കൂലി", "തൊഴിലുറപ്പ്", "ജോബ് കാർഡ്", "തൊഴിലാളി", "ശമ്പളം"]
+      }
+    },
+    {
+      "id": "environment",
+      "names": {
+        "en": "State Pollution Control Board / Forest Department",
+        "hi": "प्रदूषण नियंत्रण बोर्ड / वन विभाग",
+        "ml": "മലിനീകരണ നിയന്ത്രണ ബോർഡ് / വനം വകുപ്പ്"
+      },
+      "officePlaceholder": "[Regional Office, Pollution Control Board]",
+      "keywords": {
+        "en": ["pollution", "smoke", "factory", "noise", "dumping", "forest", "tree", "river", "chemical", "environment"],
+        "hi": ["प्रदूषण", "धुआं", "फैक्ट्री", "शोर", "जंगल", "पेड़", "नदी", "पर्यावरण"],
+        "ml": ["മലിനീകരണം", "പുക", "ഫാക്ടറി", "ശബ്ദം", "വനം", "മരം", "പുഴ", "പരിസ്ഥിതി"]
+      }
+    },
+    {
+      "id": "general",
+      "names": {
+        "en": "District Collectorate / General Administration",
+        "hi": "जिला समाहरणालय / सामान्य प्रशासन",
+        "ml": "ജില്ലാ കളക്ടറേറ്റ് / പൊതുഭരണ വകുപ്പ്"
+      },
+      "officePlaceholder": "[District Collectorate Office]",
+      "keywords": {
+        "en": ["collector", "district", "office", "grievance", "application", "file", "delay", "public"],
+        "hi": ["कलेक्टर", "जिला", "कार्यालय", "शिकायत", "आवेदन", "फाइल", "देरी"],
+        "ml": ["കളക്ടർ", "ജില്ലാ", "ഓഫീസ്", "പരാതി", "അപേക്ഷ", "ഫയൽ", "താമസം"]
+      }
+    }
+  ]
+}

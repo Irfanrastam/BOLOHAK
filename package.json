@@ -1,0 +1,23 @@
+{
+  "name": "bolohak",
+  "version": "1.0.0",
+  "description": "Voice-first Right to Information (RTI) application generator for Indian citizens in English, Hindi, and Malayalam.",
+  "main": "server/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "keywords": [
+    "rti",
+    "voice-first",
+    "civic-tech",
+    "india",
+    "hackathon"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

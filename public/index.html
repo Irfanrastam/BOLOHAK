@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoloHak — Voice-First RTI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">BH</span>
+        <div>
+          <h1 class="brand-title">BoloHak</h1>
+          <p id="tagline" class="brand-tagline">Speak your problem. Get a formal RTI application.</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="ai-badge" class="badge badge-muted" aria-live="polite">
+          AI drafting: checking…
+        </span>
+        <div class="demo-controls">
+          <label for="demo-lang-select" class="sr-only">Demo language</label>
+          <select id="demo-lang-select" class="demo-select" aria-label="Select Demo Mode language">
+            <option value="ml">Demo: മലയാളം</option>
+            <option value="hi">Demo: हिन्दी</option>
+            <option value="en">Demo: English</option>
+          </select>
+          <button id="demo-btn" type="button" class="btn btn-saffron btn-sm">
+            Demo Mode
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="browser-banner" class="banner banner-warning no-print hidden" role="status" aria-live="polite">
+    Voice works best in Chrome or Edge. You can type below at any step.
+  </div>
+
+  <main class="container">
+    <!-- Step Progress Indicator -->
+    <nav id="progress-nav" class="progress-bar no-print" aria-label="Progress">
+      <ol id="progress-steps" class="progress-steps"></ol>
+    </nav>
+
+    <!-- Status / Error Alert -->
+    <div id="alert-box" class="banner banner-error no-print hidden" role="alert" aria-live="assertive"></div>
+
+    <!-- Step 0: Language Selection -->
+    <section id="step-language" class="card step-card no-print" aria-labelledby="lang-heading">
+      <h2 id="lang-heading" class="step-heading">Choose your language / भाषा चुनें / ഭാഷ തിരഞ്ഞെടുക്കുക</h2>
+      <div class="lang-grid">
+        <button type="button" class="btn-lang" data-lang="en" aria-label="Select English">
+          <span class="lang-native">English</span>
+          <span class="lang-sub">en-IN</span>
+        </button>
+        <button type="button" class="btn-lang" data-lang="hi" aria-label="Select Hindi">
+          <span class="lang-native">हिन्दी</span>
+          <span class="lang-sub">hi-IN</span>
+        </button>
+        <button type="button" class="btn-lang" data-lang="ml" aria-label="Select Malayalam">
+          <span class="lang-native">മലയാളം</span>
+          <span class="lang-sub">ml-IN</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Steps 1 - 6: Voice-First Interactive Flow -->
+    <section id="step-voice" class="card step-card no-print hidden" aria-live="polite">
+      <div class="step-meta">
+        <span id="step-pill" class="step-pill">Step 1 of 6</span>
+        <span id="step-title" class="step-title-text">Problem</span>
+      </div>
+
+      <h2 id="prompt-text" class="prompt-heading">Tell me your problem and what information you want.</h2>
+
+      <!-- Giant Mic Button + Waveform -->
+      <div class="mic-stage">
+        <div id="waveform" class="waveform" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <button
+          id="mic-btn"
+          type="button"
+          class="mic-btn"
+          aria-label="Tap mic to speak"
+          aria-pressed="false"
+        >
+          <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+        <p id="mic-status" class="mic-status">Tap mic to speak</p>
+      </div>
+
+      <!-- Live Transcript Area -->
+      <div class="transcript-box" aria-live="polite">
+        <div class="transcript-header">
+          <span class="transcript-label">Transcript</span>
+          <button id="rerecord-btn" type="button" class="btn-link hidden">Re-record</button>
+        </div>
+        <p id="transcript-text" class="transcript-text">—</p>
+      </div>
+
+      <!-- Step 2: Department Dropdown Selector -->
+      <div id="dept-panel" class="sub-panel hidden">
+        <label for="dept-select" class="field-label">Suggested / Select Public Authority:</label>
+        <div class="dept-row">
+          <select id="dept-select" class="input-field"></select>
+          <button id="confirm-dept-btn" type="button" class="btn btn-primary">
+            Use Selected Department
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 6: Confirmation Summary & Quick Edit Buttons -->
+      <div id="confirm-panel" class="sub-panel hidden">
+        <dl id="confirm-summary" class="summary-list"></dl>
+        <div class="confirm-actions">
+          <button id="confirm-yes-btn" type="button" class="btn btn-saffron">
+            Confirm &amp; Generate RTI
+          </button>
+          <button id="edit-problem-btn" type="button" class="btn btn-outline">Change Problem</button>
+          <button id="edit-name-btn" type="button" class="btn btn-outline">Change Name</button>
+          <button id="edit-address-btn" type="button" class="btn btn-outline">Change Address</button>
+        </div>
+      </div>
+
+      <!-- Typed Input Fallback (always accessible) -->
+      <form id="typed-form" class="typed-form">
+        <label for="typed-input" class="sr-only">Type your answer</label>
+        <input
+          id="typed-input"
+          type="text"
+          class="input-field"
+          placeholder="Or type your answer here…"
+          autocomplete="off"
+        />
+        <button id="typed-submit-btn" type="submit" class="btn btn-primary">Submit</button>
+        <button id="skip-btn" type="button" class="btn btn-outline hidden">Skip</button>
+      </form>
+    </section>
+
+    <!-- Step 7: Generated RTI Result -->
+    <section id="step-result" class="step-result hidden">
+      <div class="result-toolbar no-print">
+        <button id="listen-btn" type="button" class="btn btn-primary">Listen to it</button>
+        <button id="pdf-btn" type="button" class="btn btn-saffron">Save as PDF</button>
+        <button id="copy-btn" type="button" class="btn btn-outline">Copy text</button>
+        <button id="start-over-btn" type="button" class="btn btn-outline">Start over</button>
+      </div>
+
+      <!-- Plain-language summary in user's chosen language -->
+      <div class="card summary-card no-print">
+        <h2 id="summary-heading" class="section-title">Plain-Language Summary</h2>
+        <p id="plain-summary" class="plain-summary"></p>
+      </div>
+
+      <!-- Formal RTI Letter (Print Target) -->
+      <article class="card letter-card" aria-labelledby="letter-heading">
+        <h2 id="letter-heading" class="section-title no-print">Formal RTI Application (English)</h2>
+        <pre id="rti-letter-text" class="rti-letter"></pre>
+      </article>
+
+      <!-- What happens next box -->
+      <aside class="card next-steps-card no-print" aria-labelledby="next-steps-title">
+        <h2 id="next-steps-title" class="section-title">What happens next</h2>
+        <ul id="next-steps-list" class="next-steps-list"></ul>
+        <p id="fee-disclaimer" class="fee-disclaimer">
+          Fees and rules vary by state. Verify before filing.
+        </p>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer no-print">
+    <p id="privacy-note">Privacy: BoloHak does not store or log your personal data on any server.</p>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
