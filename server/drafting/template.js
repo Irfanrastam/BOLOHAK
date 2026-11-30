@@ -246,3 +246,15 @@ export async function draftQuestions(transcript, language = 'en', department = n
 
   return questions.slice(0, 5);
 }
+
+/**
+ * Clean and format a raw user narrative into formal sentence form without inventing facts.
+ * @param {string} narrative
+ * @returns {string}
+ */
+export function polishNarrative(narrative) {
+  const cleaned = String(narrative || '').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return '';
+  const capitalized = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  return /[.!?।]$/.test(capitalized) ? capitalized : `${capitalized}.`;
+}

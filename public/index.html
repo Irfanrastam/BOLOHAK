@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BoloHak — Voice-First RTI Assistant</title>
+  <title>BoloHak — Voice-First Civic &amp; RTI Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -19,7 +19,7 @@
         <span class="brand-mark" aria-hidden="true">BH</span>
         <div>
           <h1 class="brand-title">BoloHak</h1>
-          <p id="tagline" class="brand-tagline">Speak your problem. Get a formal RTI application.</p>
+          <p id="tagline" class="brand-tagline">Speak your problem. Get a formal civic letter.</p>
         </div>
       </div>
 
@@ -28,11 +28,19 @@
           AI drafting: checking…
         </span>
         <div class="demo-controls">
+          <label for="demo-doc-select" class="sr-only">Demo document type</label>
+          <select id="demo-doc-select" class="demo-select" aria-label="Select Demo document type">
+            <option value="rti">RTI</option>
+            <option value="rti_appeal">RTI Appeal</option>
+            <option value="consumer">Consumer</option>
+            <option value="police">Police</option>
+            <option value="grievance">Grievance</option>
+          </select>
           <label for="demo-lang-select" class="sr-only">Demo language</label>
           <select id="demo-lang-select" class="demo-select" aria-label="Select Demo Mode language">
-            <option value="ml">Demo: മലയാളം</option>
-            <option value="hi">Demo: हिन्दी</option>
-            <option value="en">Demo: English</option>
+            <option value="ml">മലയാളം</option>
+            <option value="hi">हिन्दी</option>
+            <option value="en">English</option>
           </select>
           <button id="demo-btn" type="button" class="btn btn-saffron btn-sm">
             Demo Mode
@@ -74,14 +82,21 @@
       </div>
     </section>
 
-    <!-- Steps 1 - 6: Voice-First Interactive Flow -->
+    <!-- Step 1: Document Picker ("What do you want to write?") -->
+    <section id="step-document" class="card step-card no-print hidden" aria-labelledby="doc-picker-title">
+      <h2 id="doc-picker-title" class="step-heading">What do you want to write?</h2>
+      <p id="doc-picker-sub" class="doc-picker-sub">Tap a card to begin by voice or typing.</p>
+      <div id="doc-grid" class="doc-grid"></div>
+    </section>
+
+    <!-- Voice-First Interactive Flow (Dynamic steps + Confirm) -->
     <section id="step-voice" class="card step-card no-print hidden" aria-live="polite">
       <div class="step-meta">
-        <span id="step-pill" class="step-pill">Step 1 of 6</span>
+        <span id="step-pill" class="step-pill">Step 1</span>
         <span id="step-title" class="step-title-text">Problem</span>
       </div>
 
-      <h2 id="prompt-text" class="prompt-heading">Tell me your problem and what information you want.</h2>
+      <h2 id="prompt-text" class="prompt-heading">Tell me your problem.</h2>
 
       <!-- Giant Mic Button + Waveform -->
       <div class="mic-stage">
@@ -114,7 +129,7 @@
         <p id="transcript-text" class="transcript-text">—</p>
       </div>
 
-      <!-- Step 2: Department Dropdown Selector -->
+      <!-- Department Dropdown Selector (when step.type === 'department') -->
       <div id="dept-panel" class="sub-panel hidden">
         <label for="dept-select" class="field-label">Suggested / Select Public Authority:</label>
         <div class="dept-row">
@@ -125,16 +140,14 @@
         </div>
       </div>
 
-      <!-- Step 6: Confirmation Summary & Quick Edit Buttons -->
+      <!-- Confirmation Summary & Dynamic Edit Buttons -->
       <div id="confirm-panel" class="sub-panel hidden">
         <dl id="confirm-summary" class="summary-list"></dl>
-        <div class="confirm-actions">
+        <div id="confirm-actions" class="confirm-actions">
           <button id="confirm-yes-btn" type="button" class="btn btn-saffron">
-            Confirm &amp; Generate RTI
+            Confirm &amp; Generate Letter
           </button>
-          <button id="edit-problem-btn" type="button" class="btn btn-outline">Change Problem</button>
-          <button id="edit-name-btn" type="button" class="btn btn-outline">Change Name</button>
-          <button id="edit-address-btn" type="button" class="btn btn-outline">Change Address</button>
+          <div id="edit-buttons" class="edit-buttons"></div>
         </div>
       </div>
 
@@ -153,7 +166,7 @@
       </form>
     </section>
 
-    <!-- Step 7: Generated RTI Result -->
+    <!-- Generated Letter Result -->
     <section id="step-result" class="step-result hidden">
       <div class="result-toolbar no-print">
         <button id="listen-btn" type="button" class="btn btn-primary">Listen to it</button>
@@ -162,15 +175,19 @@
         <button id="start-over-btn" type="button" class="btn btn-outline">Start over</button>
       </div>
 
+      <div id="legal-disclaimer" class="banner banner-warning no-print" role="note">
+        Drafting aid, not legal advice. Verify rules for your state.
+      </div>
+
       <!-- Plain-language summary in user's chosen language -->
       <div class="card summary-card no-print">
         <h2 id="summary-heading" class="section-title">Plain-Language Summary</h2>
         <p id="plain-summary" class="plain-summary"></p>
       </div>
 
-      <!-- Formal RTI Letter (Print Target) -->
+      <!-- Formal Letter (Print Target) -->
       <article class="card letter-card" aria-labelledby="letter-heading">
-        <h2 id="letter-heading" class="section-title no-print">Formal RTI Application (English)</h2>
+        <h2 id="letter-heading" class="section-title no-print">Formal Letter (English)</h2>
         <pre id="rti-letter-text" class="rti-letter"></pre>
       </article>
 
@@ -178,9 +195,7 @@
       <aside class="card next-steps-card no-print" aria-labelledby="next-steps-title">
         <h2 id="next-steps-title" class="section-title">What happens next</h2>
         <ul id="next-steps-list" class="next-steps-list"></ul>
-        <p id="fee-disclaimer" class="fee-disclaimer">
-          Fees and rules vary by state. Verify before filing.
-        </p>
+        <p id="fee-disclaimer" class="fee-disclaimer"></p>
       </aside>
     </section>
   </main>

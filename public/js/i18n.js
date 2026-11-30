@@ -2,19 +2,22 @@ export const LANG_CONFIG = {
   en: {
     code: 'en-IN',
     label: 'English',
-    greeting: 'Welcome to BoloHak. I will help you create an RTI application step by step.',
-    stepLabels: ['Language', 'Problem', 'Department', 'Time Period', 'Your Name', 'Address', 'Confirm', 'RTI Letter'],
-    prompts: {
-      1: 'Tell me your problem and what information you want.',
-      2: (dept) => `We suggest ${dept}. Say yes, or say the department name.`,
-      3: 'Which year or period is this about? You can also say skip.',
-      4: 'What is your name?',
-      5: 'What is your address?',
-      6: (data) => `Please confirm. Problem: ${data.problem}. Department: ${data.deptName}. Period: ${data.period || 'Not specified'}. Name: ${data.name}. Address: ${data.address}. Say confirm, or say change name, change address, or change problem.`,
-      7: 'Your RTI application is ready. You can listen to it, save as PDF, or copy the text.'
+    greeting: 'Welcome to BoloHak. What do you want to write today?',
+    docPickerTitle: 'What do you want to write?',
+    docPickerSub: 'Tap a card to begin by voice or typing.',
+    navLabels: {
+      lang: 'Language',
+      doc: 'Document',
+      confirm: 'Confirm',
+      result: 'Letter'
     },
+    stepOf: (cur, total) => `Step ${cur} of ${total}`,
+    confirmPrompt: 'Please confirm your details below. Say confirm to generate the letter, or tap any field to change it.',
+    readyPrompt: 'Your letter is ready. You can listen to it, save as PDF, or copy the text.',
+    notSpecified: 'Not specified',
+    changePrefix: 'Change',
     ui: {
-      tagline: 'Speak your problem. Get a formal RTI application.',
+      tagline: 'Speak your problem. Get a formal civic letter.',
       browserBanner: 'Voice works best in Chrome or Edge. You can type below at any step.',
       demoBtn: 'Demo Mode',
       aiOff: 'AI drafting: key not set, using template mode',
@@ -26,10 +29,7 @@ export const LANG_CONFIG = {
       submitTyped: 'Submit',
       skipBtn: 'Skip',
       confirmDeptBtn: 'Use Selected Department',
-      confirmBtn: 'Confirm & Generate RTI',
-      changeNameBtn: 'Change Name',
-      changeAddressBtn: 'Change Address',
-      changeProblemBtn: 'Change Problem',
+      confirmBtn: 'Confirm & Generate Letter',
       listenBtn: 'Listen to it',
       stopAudioBtn: 'Stop reading',
       pdfBtn: 'Save as PDF',
@@ -37,9 +37,9 @@ export const LANG_CONFIG = {
       copiedBtn: 'Copied!',
       startOverBtn: 'Start over',
       summaryHeading: 'Plain-Language Summary',
-      letterHeading: 'Formal RTI Application (English)',
+      letterHeading: 'Formal Letter (English)',
       privacyNote: 'Privacy: BoloHak does not store or log your personal data on any server.',
-      feeDisclaimer: 'Fees and rules vary by state. Verify before filing.'
+      disclaimer: 'Drafting aid, not legal advice. Verify rules for your state.'
     },
     errors: {
       micDenied: 'Microphone permission was denied. Please allow mic access or type your answer below.',
@@ -51,19 +51,22 @@ export const LANG_CONFIG = {
   hi: {
     code: 'hi-IN',
     label: 'हिन्दी',
-    greeting: 'बोलोहक में आपका स्वागत है। मैं आपकी आरटीआई (RTI) अर्ज़ी बनाने में मदद करूँगा।',
-    stepLabels: ['भाषा', 'समस्या', 'विभाग', 'अवधि', 'आपका नाम', 'पता', 'पुष्टि', 'आरटीआई पत्र'],
-    prompts: {
-      1: 'अपनी समस्या बताएं और आपको क्या जानकारी चाहिए?',
-      2: (dept) => `हमारा सुझाव है: ${dept}। हाँ बोलें, या विभाग का नाम बोलें।`,
-      3: 'यह मामला किस वर्ष या अवधि का है? आप स्किप भी बोल सकते हैं।',
-      4: 'आपका पूरा नाम क्या है?',
-      5: 'आपका पूरा पता क्या है?',
-      6: (data) => `कृपया पुष्टि करें। विभाग: ${data.deptName}। अवधि: ${data.period || 'निर्दिष्ट नहीं'}। नाम: ${data.name}। पता: ${data.address}। कन्फर्म बोलें, या नाम बदलो, पता बदलो, या समस्या बदलो बोलें।`,
-      7: 'आपका आरटीआई आवेदन तैयार है। आप इसे सुन सकते हैं, PDF में सेव कर सकते हैं, या कॉपी कर सकते हैं।'
+    greeting: 'बोलोहक में आपका स्वागत है। आज आप क्या लिखवाना चाहते हैं?',
+    docPickerTitle: 'आप क्या लिखना चाहते हैं?',
+    docPickerSub: 'बोलकर या टाइप करके शुरू करने के लिए एक कार्ड चुनें।',
+    navLabels: {
+      lang: 'भाषा',
+      doc: 'दस्तावेज़',
+      confirm: 'पुष्टि',
+      result: 'पत्र'
     },
+    stepOf: (cur, total) => `चरण ${cur} / ${total}`,
+    confirmPrompt: 'कृपया नीचे अपना विवरण जांचें। पत्र बनाने के लिए कन्फर्म बोलें, या बदलने के लिए बटन दबाएं।',
+    readyPrompt: 'आपका पत्र तैयार है। आप इसे सुन सकते हैं, PDF में सेव कर सकते हैं, या कॉपी कर सकते हैं।',
+    notSpecified: 'निर्दिष्ट नहीं',
+    changePrefix: 'बदलें:',
     ui: {
-      tagline: 'अपनी समस्या बोलें। औपचारिक RTI आवेदन पाएं।',
+      tagline: 'अपनी समस्या बोलें। औपचारिक पत्र पाएं।',
       browserBanner: 'वॉइस Chrome या Edge में सबसे अच्छा काम करता है। आप नीचे टाइप भी कर सकते हैं।',
       demoBtn: 'डेमो मोड',
       aiOff: 'AI ड्राफ्टिंग: कुंजी सेट नहीं है, टेम्पलेट मोड चालू है',
@@ -75,10 +78,7 @@ export const LANG_CONFIG = {
       submitTyped: 'आगे बढ़ें',
       skipBtn: 'छोड़ें (Skip)',
       confirmDeptBtn: 'चुना हुआ विभाग चुनें',
-      confirmBtn: 'पुष्टि करें और RTI बनाएं',
-      changeNameBtn: 'नाम बदलें',
-      changeAddressBtn: 'पता बदलें',
-      changeProblemBtn: 'समस्या बदलें',
+      confirmBtn: 'पुष्टि करें और पत्र बनाएं',
       listenBtn: 'सुनें',
       stopAudioBtn: 'रोकें',
       pdfBtn: 'PDF सेव करें',
@@ -86,9 +86,9 @@ export const LANG_CONFIG = {
       copiedBtn: 'कॉपी हो गया!',
       startOverBtn: 'फिर से शुरू करें',
       summaryHeading: 'सरल भाषा में सारांश',
-      letterHeading: 'औपचारिक RTI आवेदन (अंग्रेज़ी में)',
+      letterHeading: 'औपचारिक पत्र (अंग्रेज़ी में)',
       privacyNote: 'गोपनीयता: BoloHak आपका कोई भी व्यक्तिगत डेटा सर्वर पर सेव या लॉग नहीं करता।',
-      feeDisclaimer: 'शुल्क और नियम राज्य के अनुसार बदल सकते हैं। जमा करने से पहले जांच लें।'
+      disclaimer: 'Drafting aid, not legal advice. Verify rules for your state.'
     },
     errors: {
       micDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया अनुमति दें या नीचे टाइप करें।',
@@ -100,19 +100,22 @@ export const LANG_CONFIG = {
   ml: {
     code: 'ml-IN',
     label: 'മലയാളം',
-    greeting: 'ബോലോഹക്കിലേക്ക് സ്വാഗതം. നിങ്ങളുടെ വിവരാവകാശ അപേക്ഷ തയ്യാറാക്കാൻ ഞാൻ സഹായിക്കാം.',
-    stepLabels: ['ഭാഷ', 'പ്രശ്നം', 'വകുപ്പ്', 'കാലയളവ്', 'പേര്', 'വിലാസം', 'സ്ഥിരീകരണം', 'RTI കത്ത്'],
-    prompts: {
-      1: 'നിങ്ങളുടെ പ്രശ്നവും ആവശ്യമായ വിവരവും പറയുക.',
-      2: (dept) => `ഞങ്ങൾ നിർദ്ദേശിക്കുന്ന വകുപ്പ്: ${dept}. അതെ എന്ന് പറയുക, അല്ലെങ്കിൽ വകുപ്പിന്റെ പേര് പറയുക.`,
-      3: 'ഏത് വർഷത്തെയോ കാലയളവിലെയോ വിവരമാണ് വേണ്ടത്? ഒഴിവാക്കാൻ സ്കിപ്പ് എന്ന് പറയുക.',
-      4: 'നിങ്ങളുടെ പേര് എന്താണ്?',
-      5: 'നിങ്ങളുടെ വിലാസം എന്താണ്?',
-      6: (data) => `ദയവായി സ്ഥിരീകരിക്കുക. വകുപ്പ്: ${data.deptName}. കാലയളവ്: ${data.period || 'വ്യക്തമാക്കിയിട്ടില്ല'}. പേര്: ${data.name}. വിലാസം: ${data.address}. സ്ഥിരീകരിക്കുക എന്ന് പറയുക, അല്ലെങ്കിൽ പേര് മാറ്റുക, വിലാസം മാറ്റുക, പ്രശ്നം മാറ്റുക എന്ന് പറയുക.`,
-      7: 'നിങ്ങളുടെ RTI അപേക്ഷ തയ്യാറാണ്. നിങ്ങൾക്ക് ഇത് കേൾക്കാനോ PDF ആയി സേവ് ചെയ്യാനോ പകർത്താനോ കഴിയും.'
+    greeting: 'ബോലോഹക്കിലേക്ക് സ്വാഗതം. ഇന്ന് നിങ്ങൾക്ക് ഏത് കത്താണ് തയ്യാറാക്കേണ്ടത്?',
+    docPickerTitle: 'നിങ്ങൾക്ക് എന്താണ് എഴുതേണ്ടത്?',
+    docPickerSub: 'തുടങ്ങാൻ താഴെ ഒരു കാർഡ് തിരഞ്ഞെടുക്കുക.',
+    navLabels: {
+      lang: 'ഭാഷ',
+      doc: 'രേഖ',
+      confirm: 'സ്ഥിരീകരണം',
+      result: 'കത്ത്'
     },
+    stepOf: (cur, total) => `ഘട്ടം ${cur} / ${total}`,
+    confirmPrompt: 'താഴെയുള്ള വിവരങ്ങൾ പരിശോധിക്കുക. കത്ത് തയ്യാറാക്കാൻ സ്ഥിരീകരിക്കുക എന്ന് പറയുക, അല്ലെങ്കിൽ മാറ്റാൻ ബട്ടൺ അമർത്തുക.',
+    readyPrompt: 'നിങ്ങളുടെ കത്ത് തയ്യാറാണ്. നിങ്ങൾക്ക് ഇത് കേൾക്കാനോ PDF ആയി സേവ് ചെയ്യാനോ പകർത്താനോ കഴിയും.',
+    notSpecified: 'വ്യക്തമാക്കിയിട്ടില്ല',
+    changePrefix: 'മാറ്റുക:',
     ui: {
-      tagline: 'നിങ്ങളുടെ പ്രശ്നം പറയൂ. ഔദ്യോഗിക RTI അപേക്ഷ നേടൂ.',
+      tagline: 'നിങ്ങളുടെ പ്രശ്നം പറയൂ. ഔദ്യോഗിക കത്ത് നേടൂ.',
       browserBanner: 'ശബ്ദസൗകര്യം Chrome അല്ലെങ്കിൽ Edge-ൽ മികച്ചതായി പ്രവർത്തിക്കും. താഴെ ടൈപ്പ് ചെയ്യാനും സാധിക്കും.',
       demoBtn: 'ഡെമോ മോഡ്',
       aiOff: 'AI ഡ്രാഫ്റ്റിംഗ്: കീ നൽകിയിട്ടില്ല, ടെംപ്ലേറ്റ് മോഡ് ഉപയോഗിക്കുന്നു',
@@ -124,10 +127,7 @@ export const LANG_CONFIG = {
       submitTyped: 'സമർപ്പിക്കുക',
       skipBtn: 'ഒഴിവാക്കുക (Skip)',
       confirmDeptBtn: 'തിരഞ്ഞെടുത്ത വകുപ്പ് ഉപയോഗിക്കുക',
-      confirmBtn: 'സ്ഥിരീകരിച്ച് RTI തയ്യാറാക്കുക',
-      changeNameBtn: 'പേര് മാറ്റുക',
-      changeAddressBtn: 'വിലാസം മാറ്റുക',
-      changeProblemBtn: 'പ്രശ്നം മാറ്റുക',
+      confirmBtn: 'സ്ഥിരീകരിച്ച് കത്ത് തയ്യാറാക്കുക',
       listenBtn: 'കേൾക്കുക',
       stopAudioBtn: 'നിർത്തുക',
       pdfBtn: 'PDF ആയി സേവ് ചെയ്യുക',
@@ -135,9 +135,9 @@ export const LANG_CONFIG = {
       copiedBtn: 'പകർത്തി!',
       startOverBtn: 'വീണ്ടും തുടങ്ങുക',
       summaryHeading: 'ലളിതമായ സംഗ്രഹം',
-      letterHeading: 'ഔദ്യോഗിക RTI അപേക്ഷ (ഇംഗ്ലീഷിൽ)',
+      letterHeading: 'ഔദ്യോഗിക കത്ത് (ഇംഗ്ലീഷിൽ)',
       privacyNote: 'സ്വകാര്യത: BoloHak നിങ്ങളുടെ സ്വകാര്യ വിവരങ്ങൾ ഒരു സെർവറിലും സൂക്ഷിക്കുന്നില്ല.',
-      feeDisclaimer: 'ഫീസും നിയമങ്ങളും സംസ്ഥാനം അനുസരിച്ച് മാറാം. സമർപ്പിക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.'
+      disclaimer: 'Drafting aid, not legal advice. Verify rules for your state.'
     },
     errors: {
       micDenied: 'മൈക്രോഫോൺ അനുമതി നിഷേധിച്ചു. ദയവായി അനുമതി നൽകുക അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്യുക.',

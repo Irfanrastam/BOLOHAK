@@ -263,6 +263,74 @@ body {
   opacity: 0.8;
 }
 
+/* Document Picker Cards */
+.doc-picker-sub {
+  text-align: center;
+  color: var(--muted);
+  margin: -6px 0 16px;
+  font-size: 0.95rem;
+}
+
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
+  padding: 16px;
+  min-height: 112px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.doc-card:hover,
+.doc-card:focus-visible {
+  border-color: var(--primary);
+  background: #eff6ff;
+  outline: 3px solid var(--saffron);
+  outline-offset: 2px;
+}
+
+.doc-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.doc-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.doc-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.doc-desc {
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.edit-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Step Meta */
 .step-meta {
   display: flex;

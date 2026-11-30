@@ -1,5 +1,5 @@
-import { draftQuestions as draftWithTemplate } from './template.js';
-import { draftQuestions as draftWithLlm } from './llm.js';
+import { draftQuestions as draftWithTemplate, polishNarrative as polishWithTemplate } from './template.js';
+import { draftQuestions as draftWithLlm, rewriteNarrative as rewriteWithLlm } from './llm.js';
 import { findAuthority, matchDepartment } from '../matcher.js';
 
 /**
@@ -34,6 +34,26 @@ export async function draftQuestions(transcript, language = 'en', department = n
 
   const questions = await draftWithTemplate(transcript, language, department);
   return { questions, providerUsed: 'template' };
+}
+
+/**
+ * Polish a narrative paragraph for non-RTI documents using LLM if configured, falling back to template.
+ * @param {string} narrative
+ * @param {string} [language='en']
+ * @param {string} [docType='grievance']
+ * @returns {Promise<{ text: string, providerUsed: 'template' | 'llm' }>}
+ */
+export async function polishNarrative(narrative, language = 'en', docType = 'grievance') {
+  const { llmKeySet } = getDraftingStatus();
+  if (llmKeySet && String(narrative || '').trim()) {
+    try {
+      const text = await rewriteWithLlm(narrative, language, docType);
+      return { text, providerUsed: 'llm' };
+    } catch {
+      // Graceful fallback to template provider
+    }
+  }
+  return { text: polishWithTemplate(narrative), providerUsed: 'template' };
 }
 
 /**

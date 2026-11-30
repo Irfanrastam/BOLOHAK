@@ -1,5 +1,5 @@
 import { LANG_CONFIG } from './i18n.js';
-import { parseCommand } from './commands.js';
+import { matchChangeStepCommand, parseCommand } from './commands.js';
 import {
   isSpeechRecognitionSupported,
   speak,
@@ -8,15 +8,22 @@ import {
 } from './speech.js';
 import { DEMO_SCRIPTS } from './demo.js';
 
+/**
+ * Phases:
+ * - 'language': Step 0 (Language selection)
+ * - 'document': Document picker ("What do you want to write?")
+ * - 'step':     Collecting answers[stepIndex] for activeDoc.steps
+ * - 'confirm':  Summary & confirmation before drafting
+ * - 'result':   Generated letter + next steps + disclaimer
+ */
 const state = {
-  step: 0, // 0=Lang, 1=Problem, 2=Dept, 3=Period, 4=Name, 5=Address, 6=Confirm, 7=Result
+  phase: 'language',
   language: 'en',
-  problem: '',
-  departmentId: '',
-  departmentName: '',
-  period: '',
-  name: '',
-  address: '',
+  documents: [],
+  activeDoc: null, // fetched from GET /api/documents/:id
+  stepIndex: 0,
+  answers: {},
+  departmentDisplay: '',
   authorities: [],
   draftResult: null,
   listening: false,
@@ -26,16 +33,20 @@ const state = {
   returnToConfirmAfterEdit: false
 };
 
-// DOM elements
 const els = {
   tagline: document.getElementById('tagline'),
   aiBadge: document.getElementById('ai-badge'),
+  demoDocSelect: document.getElementById('demo-doc-select'),
   demoLangSelect: document.getElementById('demo-lang-select'),
   demoBtn: document.getElementById('demo-btn'),
   browserBanner: document.getElementById('browser-banner'),
   progressSteps: document.getElementById('progress-steps'),
   alertBox: document.getElementById('alert-box'),
   stepLanguage: document.getElementById('step-language'),
+  stepDocument: document.getElementById('step-document'),
+  docPickerTitle: document.getElementById('doc-picker-title'),
+  docPickerSub: document.getElementById('doc-picker-sub'),
+  docGrid: document.getElementById('doc-grid'),
   stepVoice: document.getElementById('step-voice'),
   stepResult: document.getElementById('step-result'),
   stepPill: document.getElementById('step-pill'),
@@ -52,9 +63,7 @@ const els = {
   confirmPanel: document.getElementById('confirm-panel'),
   confirmSummary: document.getElementById('confirm-summary'),
   confirmYesBtn: document.getElementById('confirm-yes-btn'),
-  editProblemBtn: document.getElementById('edit-problem-btn'),
-  editNameBtn: document.getElementById('edit-name-btn'),
-  editAddressBtn: document.getElementById('edit-address-btn'),
+  editButtons: document.getElementById('edit-buttons'),
   typedForm: document.getElementById('typed-form'),
   typedInput: document.getElementById('typed-input'),
   typedSubmitBtn: document.getElementById('typed-submit-btn'),
@@ -63,6 +72,7 @@ const els = {
   pdfBtn: document.getElementById('pdf-btn'),
   copyBtn: document.getElementById('copy-btn'),
   startOverBtn: document.getElementById('start-over-btn'),
+  legalDisclaimer: document.getElementById('legal-disclaimer'),
   summaryHeading: document.getElementById('summary-heading'),
   plainSummary: document.getElementById('plain-summary'),
   letterHeading: document.getElementById('letter-heading'),
@@ -87,33 +97,58 @@ function showError(msg) {
   els.alertBox.classList.remove('hidden');
 }
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 function renderProgress() {
-  const labels = cfg().stepLabels;
+  const c = cfg();
+  const docSteps = state.activeDoc?.steps || [];
+  const items = [
+    { key: 'language', label: c.navLabels.lang },
+    { key: 'document', label: c.navLabels.doc },
+    ...docSteps.map((s, idx) => ({
+      key: `step-${idx}`,
+      label: s.labels?.[state.language] || s.labels?.en || s.id
+    })),
+    { key: 'confirm', label: c.navLabels.confirm },
+    { key: 'result', label: c.navLabels.result }
+  ];
+
+  let activeIdx = 0;
+  if (state.phase === 'document') activeIdx = 1;
+  else if (state.phase === 'step') activeIdx = 2 + state.stepIndex;
+  else if (state.phase === 'confirm') activeIdx = 2 + docSteps.length;
+  else if (state.phase === 'result') activeIdx = 3 + docSteps.length;
+
   els.progressSteps.innerHTML = '';
-  labels.forEach((label, idx) => {
+  items.forEach((item, idx) => {
     const li = document.createElement('li');
     li.className = 'progress-step';
-    if (idx < state.step) li.classList.add('done');
-    if (idx === state.step) li.classList.add('active');
-    li.textContent = `${idx}. ${label}`;
+    if (idx < activeIdx) li.classList.add('done');
+    if (idx === activeIdx) li.classList.add('active');
+    li.textContent = `${idx + 1}. ${item.label}`;
     els.progressSteps.appendChild(li);
   });
 }
 
 function applyLocaleUi() {
-  const ui = cfg().ui;
+  const c = cfg();
+  const ui = c.ui;
   els.tagline.textContent = ui.tagline;
   els.browserBanner.textContent = ui.browserBanner;
   els.demoBtn.textContent = ui.demoBtn;
+  els.docPickerTitle.textContent = c.docPickerTitle;
+  els.docPickerSub.textContent = c.docPickerSub;
   els.rerecordBtn.textContent = ui.reRecord;
   els.typedInput.placeholder = ui.typePlaceholder;
   els.typedSubmitBtn.textContent = ui.submitTyped;
   els.skipBtn.textContent = ui.skipBtn;
   els.confirmDeptBtn.textContent = ui.confirmDeptBtn;
   els.confirmYesBtn.textContent = ui.confirmBtn;
-  els.editProblemBtn.textContent = ui.changeProblemBtn;
-  els.editNameBtn.textContent = ui.changeNameBtn;
-  els.editAddressBtn.textContent = ui.changeAddressBtn;
   els.listenBtn.textContent = state.readingLetter ? ui.stopAudioBtn : ui.listenBtn;
   els.pdfBtn.textContent = ui.pdfBtn;
   els.copyBtn.textContent = ui.copyBtn;
@@ -121,8 +156,9 @@ function applyLocaleUi() {
   els.summaryHeading.textContent = ui.summaryHeading;
   els.letterHeading.textContent = ui.letterHeading;
   els.privacyNote.textContent = ui.privacyNote;
-  els.feeDisclaimer.textContent = ui.feeDisclaimer;
+  els.legalDisclaimer.textContent = ui.disclaimer;
   els.micStatus.textContent = state.listening ? ui.listening : ui.tapToSpeak;
+  renderDocumentCards();
   refreshStatusBadge();
 }
 
@@ -140,6 +176,40 @@ async function refreshStatusBadge() {
     }
   } catch {
     els.aiBadge.textContent = cfg().ui.aiOff;
+  }
+}
+
+async function loadDocuments() {
+  try {
+    const res = await fetch('/api/documents');
+    const data = await res.json();
+    state.documents = data.documents || [];
+    renderDocumentCards();
+  } catch {
+    state.documents = [];
+  }
+}
+
+function renderDocumentCards() {
+  if (!els.docGrid) return;
+  els.docGrid.innerHTML = '';
+  for (const doc of state.documents) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'doc-card';
+    btn.dataset.docId = doc.id;
+    const title = doc.names?.[state.language] || doc.names?.en || doc.id;
+    const desc = doc.descriptions?.[state.language] || doc.descriptions?.en || '';
+    btn.setAttribute('aria-label', title);
+    btn.innerHTML = `
+      <div class="doc-card-head">
+        <span class="doc-icon" aria-hidden="true">${escapeHtml(doc.icon || '📄')}</span>
+        <span class="doc-title">${escapeHtml(title)}</span>
+      </div>
+      <span class="doc-desc">${escapeHtml(desc)}</span>
+    `;
+    btn.addEventListener('click', () => selectDocument(doc.id, { speakPrompt: true }));
+    els.docGrid.appendChild(btn);
   }
 }
 
@@ -162,8 +232,8 @@ function populateDeptDropdown() {
     opt.textContent = auth.names?.[state.language] || auth.names?.en || auth.id;
     els.deptSelect.appendChild(opt);
   }
-  if (state.departmentId) {
-    els.deptSelect.value = state.departmentId;
+  if (state.answers.department) {
+    els.deptSelect.value = state.answers.department;
   }
 }
 
@@ -183,114 +253,154 @@ function stopListening() {
   setListeningUi(false);
 }
 
-async function goToStep(step, { speakPrompt = true } = {}) {
-  stopListening();
-  stopSpeaking();
-  showError('');
-  state.step = step;
+function showPhase(phase) {
+  state.phase = phase;
+  els.stepLanguage.classList.toggle('hidden', phase !== 'language');
+  els.stepDocument.classList.toggle('hidden', phase !== 'document');
+  els.stepVoice.classList.toggle('hidden', phase !== 'step' && phase !== 'confirm');
+  els.stepResult.classList.toggle('hidden', phase !== 'result');
   renderProgress();
-
-  els.stepLanguage.classList.toggle('hidden', step !== 0);
-  els.stepVoice.classList.toggle('hidden', step === 0 || step === 7);
-  els.stepResult.classList.toggle('hidden', step !== 7);
-
-  if (step === 0 || step === 7) return;
-
-  const c = cfg();
-  els.stepPill.textContent = `Step ${step} of 6`;
-  els.stepTitle.textContent = c.stepLabels[step] || '';
-  els.deptPanel.classList.toggle('hidden', step !== 2);
-  els.confirmPanel.classList.toggle('hidden', step !== 6);
-  els.skipBtn.classList.toggle('hidden', step !== 3);
-  els.rerecordBtn.classList.toggle('hidden', step !== 1 || !state.problem);
-  els.typedInput.value = '';
-
-  let prompt = '';
-  if (step === 2) {
-    prompt = c.prompts[2](state.departmentName);
-    populateDeptDropdown();
-  } else if (step === 6) {
-    renderConfirmSummary();
-    prompt = c.prompts[6]({
-      problem: state.problem,
-      deptName: state.departmentName,
-      period: state.period,
-      name: state.name,
-      address: state.address
-    });
-  } else {
-    prompt = c.prompts[step];
-  }
-
-  els.promptText.textContent = prompt;
-  els.transcriptText.textContent = getStepCurrentValue(step) || '—';
-
-  if (speakPrompt && !state.demoRunning) {
-    await speak(prompt, c.code);
-  }
-}
-
-function getStepCurrentValue(step) {
-  switch (step) {
-    case 1: return state.problem;
-    case 2: return state.departmentName;
-    case 3: return state.period;
-    case 4: return state.name;
-    case 5: return state.address;
-    default: return '';
-  }
-}
-
-function renderConfirmSummary() {
-  const items = [
-    ['Problem', state.problem],
-    ['Department', state.departmentName],
-    ['Period', state.period || 'Not specified'],
-    ['Name', state.name],
-    ['Address', state.address]
-  ];
-  els.confirmSummary.innerHTML = items
-    .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`)
-    .join('');
-}
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 }
 
 async function selectLanguage(lang, { speakGreeting = true } = {}) {
   state.language = lang;
   applyLocaleUi();
   populateDeptDropdown();
-  renderProgress();
-  if (speakGreeting) {
+  showPhase('document');
+  if (speakGreeting && !state.demoRunning) {
     await speak(cfg().greeting, cfg().code);
   }
-  await goToStep(1, { speakPrompt: speakGreeting });
 }
 
-async function matchDepartmentForProblem(problemText) {
+async function selectDocument(docId, { speakPrompt = true } = {}) {
+  try {
+    const res = await fetch(`/api/documents/${encodeURIComponent(docId)}`);
+    if (!res.ok) throw new Error('Document fetch failed');
+    state.activeDoc = await res.json();
+    state.stepIndex = 0;
+    state.answers = {};
+    state.departmentDisplay = '';
+    state.returnToConfirmAfterEdit = false;
+    await goToStepIndex(0, { speakPrompt });
+  } catch {
+    showError(cfg().errors.generic);
+  }
+}
+
+async function matchDepartmentForField(sourceText) {
   try {
     const res = await fetch('/api/match', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ transcript: problemText, language: state.language })
+      body: JSON.stringify({ transcript: sourceText, language: state.language })
     });
     const data = await res.json();
     const auth = data.authority;
     if (auth) {
-      state.departmentId = auth.id;
-      state.departmentName = auth.names?.[state.language] || auth.names?.en || auth.id;
+      state.answers.department = auth.id;
+      state.departmentDisplay = auth.names?.[state.language] || auth.names?.en || auth.id;
       return;
     }
   } catch {
     // fallback below
   }
-  state.departmentId = 'general';
-  state.departmentName = 'District Collectorate / General Administration';
+  state.answers.department = 'general';
+  state.departmentDisplay = 'District Collectorate / General Administration';
+}
+
+async function goToStepIndex(idx, { speakPrompt = true } = {}) {
+  stopListening();
+  stopSpeaking();
+  showError('');
+
+  const steps = state.activeDoc?.steps || [];
+  if (idx >= steps.length) {
+    await goToConfirm({ speakPrompt });
+    return;
+  }
+
+  state.stepIndex = idx;
+  showPhase('step');
+
+  const step = steps[idx];
+  const c = cfg();
+
+  if (step.type === 'department' && step.matchFrom) {
+    await matchDepartmentForField(state.answers[step.matchFrom] || '');
+    populateDeptDropdown();
+  }
+
+  els.stepPill.textContent = c.stepOf(idx + 1, steps.length);
+  els.stepTitle.textContent = step.labels?.[state.language] || step.labels?.en || step.id;
+  els.deptPanel.classList.toggle('hidden', step.type !== 'department');
+  els.confirmPanel.classList.add('hidden');
+  els.skipBtn.classList.toggle('hidden', !step.optional);
+
+  const existingVal =
+    step.type === 'department' ? state.departmentDisplay : state.answers[step.id] || '';
+  els.rerecordBtn.classList.toggle('hidden', idx !== 0 || !existingVal);
+  els.typedInput.value = '';
+  els.transcriptText.textContent = existingVal || '—';
+
+  let prompt = step.prompt?.[state.language] || step.prompt?.en || '';
+  if (step.type === 'department') {
+    prompt = prompt.replace('{department}', state.departmentDisplay);
+  }
+  els.promptText.textContent = prompt;
+
+  if (speakPrompt && !state.demoRunning) {
+    await speak(prompt, c.code);
+  }
+}
+
+async function goToConfirm({ speakPrompt = true } = {}) {
+  stopListening();
+  stopSpeaking();
+  showError('');
+  showPhase('confirm');
+
+  const c = cfg();
+  const steps = state.activeDoc?.steps || [];
+  els.stepPill.textContent = c.navLabels.confirm;
+  els.stepTitle.textContent = state.activeDoc?.names?.[state.language] || '';
+  els.deptPanel.classList.add('hidden');
+  els.confirmPanel.classList.remove('hidden');
+  els.skipBtn.classList.add('hidden');
+  els.rerecordBtn.classList.add('hidden');
+  els.typedInput.value = '';
+  els.transcriptText.textContent = '—';
+  els.promptText.textContent = c.confirmPrompt;
+
+  // Render summary rows dynamically
+  els.confirmSummary.innerHTML = steps
+    .map((s) => {
+      const label = s.labels?.[state.language] || s.labels?.en || s.id;
+      const val =
+        s.type === 'department'
+          ? state.departmentDisplay
+          : state.answers[s.id] || c.notSpecified;
+      return `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(val)}</dd>`;
+    })
+    .join('');
+
+  // Render edit buttons dynamically for every step
+  els.editButtons.innerHTML = '';
+  steps.forEach((s, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-outline btn-sm';
+    const label = s.labels?.[state.language] || s.labels?.en || s.id;
+    btn.textContent = `${c.changePrefix} ${label}`;
+    btn.addEventListener('click', () => {
+      state.returnToConfirmAfterEdit = true;
+      goToStepIndex(idx);
+    });
+    els.editButtons.appendChild(btn);
+  });
+
+  if (speakPrompt && !state.demoRunning) {
+    await speak(c.confirmPrompt, c.code);
+  }
 }
 
 async function handleUserInput(rawText, { isDemo = false } = {}) {
@@ -299,85 +409,59 @@ async function handleUserInput(rawText, { isDemo = false } = {}) {
 
   els.transcriptText.textContent = text;
   const cmd = parseCommand(text);
+  const steps = state.activeDoc?.steps || [];
 
-  if (state.step === 1) {
-    state.problem = text;
-    if (state.returnToConfirmAfterEdit) {
-      state.returnToConfirmAfterEdit = false;
-      await matchDepartmentForProblem(text);
-      await goToStep(6, { speakPrompt: !isDemo });
-      return;
-    }
-    await matchDepartmentForProblem(text);
-    await goToStep(2, { speakPrompt: !isDemo });
-    return;
-  }
+  if (state.phase === 'step') {
+    const step = steps[state.stepIndex];
+    if (!step) return;
 
-  if (state.step === 2) {
-    if (cmd === 'yes') {
-      await goToStep(3, { speakPrompt: !isDemo });
-      return;
-    }
-    // Check if user spoke a department name
-    const lower = text.toLowerCase();
-    const matched = state.authorities.find((a) => {
-      const names = Object.values(a.names || {}).map((n) => n.toLowerCase());
-      const kws = [...(a.keywords?.en || []), ...(a.keywords?.hi || []), ...(a.keywords?.ml || [])].map((k) =>
-        k.toLowerCase()
-      );
-      return names.some((n) => n.includes(lower) || lower.includes(n)) || kws.some((k) => lower.includes(k));
-    });
-
-    if (matched) {
-      state.departmentId = matched.id;
-      state.departmentName = matched.names?.[state.language] || matched.names?.en;
+    if (step.type === 'department') {
+      if (cmd !== 'yes') {
+        const lower = text.toLowerCase();
+        const matched = state.authorities.find((a) => {
+          const names = Object.values(a.names || {}).map((n) => n.toLowerCase());
+          const kws = [
+            ...(a.keywords?.en || []),
+            ...(a.keywords?.hi || []),
+            ...(a.keywords?.ml || [])
+          ].map((k) => k.toLowerCase());
+          return (
+            names.some((n) => n.includes(lower) || lower.includes(n)) ||
+            kws.some((k) => lower.includes(k))
+          );
+        });
+        if (matched) {
+          state.answers.department = matched.id;
+          state.departmentDisplay = matched.names?.[state.language] || matched.names?.en;
+        } else {
+          state.answers.department = text;
+          state.departmentDisplay = text;
+        }
+      }
+    } else if (step.optional && cmd === 'skip') {
+      state.answers[step.id] = '';
     } else {
-      state.departmentId = text;
-      state.departmentName = text;
+      state.answers[step.id] = text;
     }
-    await goToStep(3, { speakPrompt: !isDemo });
-    return;
-  }
 
-  if (state.step === 3) {
-    state.period = cmd === 'skip' ? '' : text;
-    await goToStep(4, { speakPrompt: !isDemo });
-    return;
-  }
-
-  if (state.step === 4) {
-    state.name = text;
     if (state.returnToConfirmAfterEdit) {
       state.returnToConfirmAfterEdit = false;
-      await goToStep(6, { speakPrompt: !isDemo });
+      await goToConfirm({ speakPrompt: !isDemo });
       return;
     }
-    await goToStep(5, { speakPrompt: !isDemo });
+    await goToStepIndex(state.stepIndex + 1, { speakPrompt: !isDemo });
     return;
   }
 
-  if (state.step === 5) {
-    state.address = text;
-    state.returnToConfirmAfterEdit = false;
-    await goToStep(6, { speakPrompt: !isDemo });
-    return;
-  }
-
-  if (state.step === 6) {
-    if (cmd === 'change_name') {
-      state.returnToConfirmAfterEdit = true;
-      await goToStep(4, { speakPrompt: !isDemo });
-      return;
-    }
-    if (cmd === 'change_address') {
-      state.returnToConfirmAfterEdit = true;
-      await goToStep(5, { speakPrompt: !isDemo });
-      return;
-    }
-    if (cmd === 'change_problem') {
-      state.returnToConfirmAfterEdit = true;
-      await goToStep(1, { speakPrompt: !isDemo });
-      return;
+  if (state.phase === 'confirm') {
+    const changeStepId = matchChangeStepCommand(text, steps, state.language);
+    if (changeStepId) {
+      const idx = steps.findIndex((s) => s.id === changeStepId);
+      if (idx >= 0) {
+        state.returnToConfirmAfterEdit = true;
+        await goToStepIndex(idx, { speakPrompt: !isDemo });
+        return;
+      }
     }
     if (cmd === 'confirm' || cmd === 'yes') {
       await generateLetter({ isDemo });
@@ -391,12 +475,9 @@ async function generateLetter({ isDemo = false } = {}) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        transcript: state.problem,
+        documentType: state.activeDoc?.id || 'rti',
         language: state.language,
-        department: state.departmentId || state.departmentName,
-        name: state.name,
-        address: state.address,
-        period: state.period
+        answers: state.answers
       })
     });
     if (!res.ok) throw new Error('Drafting failed');
@@ -405,6 +486,7 @@ async function generateLetter({ isDemo = false } = {}) {
 
     els.plainSummary.textContent = data.summary || '';
     els.rtiLetterText.textContent = data.letterText || '';
+    els.legalDisclaimer.textContent = data.disclaimer || cfg().ui.disclaimer;
 
     els.nextStepsTitle.textContent = data.nextSteps?.title || 'What happens next';
     els.nextStepsList.innerHTML = '';
@@ -413,11 +495,11 @@ async function generateLetter({ isDemo = false } = {}) {
       li.textContent = item;
       els.nextStepsList.appendChild(li);
     }
-    els.feeDisclaimer.textContent = data.nextSteps?.note || cfg().ui.feeDisclaimer;
+    els.feeDisclaimer.textContent = data.nextSteps?.note || '';
 
-    await goToStep(7, { speakPrompt: false });
+    showPhase('result');
     if (!isDemo) {
-      await speak(cfg().prompts[7], cfg().code);
+      await speak(cfg().readyPrompt, cfg().code);
     }
   } catch {
     showError(cfg().errors.generic);
@@ -477,8 +559,9 @@ async function onMicClick() {
 
 async function runDemoMode() {
   if (state.demoRunning) return;
-  const demoLang = els.demoLangSelect.value || 'ml';
-  const script = DEMO_SCRIPTS[demoLang] || DEMO_SCRIPTS.ml;
+  const docId = els.demoDocSelect.value || 'rti';
+  const lang = els.demoLangSelect.value || 'ml';
+  const script = DEMO_SCRIPTS[docId]?.[lang] || DEMO_SCRIPTS.rti.ml;
 
   state.demoRunning = true;
   els.demoBtn.disabled = true;
@@ -487,25 +570,20 @@ async function runDemoMode() {
 
   try {
     resetState();
-    await selectLanguage(script.language, { speakGreeting: false });
-    await pause(250);
+    await selectLanguage(lang, { speakGreeting: false });
+    await pause(180);
 
-    await handleUserInput(script.problem, { isDemo: true });
-    await pause(300);
+    await selectDocument(docId, { speakPrompt: false });
+    await pause(180);
 
-    await handleUserInput(script.deptReply, { isDemo: true });
-    await pause(300);
+    const steps = state.activeDoc?.steps || [];
+    for (let i = 0; i < steps.length; i++) {
+      const val = script[steps[i].id] || '';
+      await handleUserInput(val, { isDemo: true });
+      await pause(180);
+    }
 
-    await handleUserInput(script.period, { isDemo: true });
-    await pause(250);
-
-    await handleUserInput(script.name, { isDemo: true });
-    await pause(250);
-
-    await handleUserInput(script.address, { isDemo: true });
-    await pause(300);
-
-    await handleUserInput(script.confirmReply, { isDemo: true });
+    await handleUserInput('confirm', { isDemo: true });
   } finally {
     state.demoRunning = false;
     els.demoBtn.disabled = false;
@@ -515,13 +593,11 @@ async function runDemoMode() {
 function resetState() {
   stopListening();
   stopSpeaking();
-  state.step = 0;
-  state.problem = '';
-  state.departmentId = '';
-  state.departmentName = '';
-  state.period = '';
-  state.name = '';
-  state.address = '';
+  state.phase = 'language';
+  state.activeDoc = null;
+  state.stepIndex = 0;
+  state.answers = {};
+  state.departmentDisplay = '';
   state.draftResult = null;
   state.readingLetter = false;
   state.returnToConfirmAfterEdit = false;
@@ -538,7 +614,8 @@ document.querySelectorAll('.btn-lang').forEach((btn) => {
 els.micBtn.addEventListener('click', onMicClick);
 
 els.rerecordBtn.addEventListener('click', () => {
-  state.problem = '';
+  const step = state.activeDoc?.steps?.[state.stepIndex];
+  if (step) state.answers[step.id] = '';
   els.transcriptText.textContent = '—';
   onMicClick();
 });
@@ -560,25 +637,18 @@ els.confirmDeptBtn.addEventListener('click', () => {
   const selectedId = els.deptSelect.value;
   const auth = state.authorities.find((a) => a.id === selectedId);
   if (auth) {
-    state.departmentId = auth.id;
-    state.departmentName = auth.names?.[state.language] || auth.names?.en;
+    state.answers.department = auth.id;
+    state.departmentDisplay = auth.names?.[state.language] || auth.names?.en;
   }
-  goToStep(3);
+  if (state.returnToConfirmAfterEdit) {
+    state.returnToConfirmAfterEdit = false;
+    goToConfirm();
+  } else {
+    goToStepIndex(state.stepIndex + 1);
+  }
 });
 
 els.confirmYesBtn.addEventListener('click', () => handleUserInput('confirm'));
-els.editProblemBtn.addEventListener('click', () => {
-  state.returnToConfirmAfterEdit = true;
-  goToStep(1);
-});
-els.editNameBtn.addEventListener('click', () => {
-  state.returnToConfirmAfterEdit = true;
-  goToStep(4);
-});
-els.editAddressBtn.addEventListener('click', () => {
-  state.returnToConfirmAfterEdit = true;
-  goToStep(5);
-});
 
 els.listenBtn.addEventListener('click', async () => {
   if (state.readingLetter) {
@@ -616,7 +686,7 @@ els.copyBtn.addEventListener('click', async () => {
 
 els.startOverBtn.addEventListener('click', () => {
   resetState();
-  goToStep(0, { speakPrompt: false });
+  showPhase('language');
 });
 
 els.demoBtn.addEventListener('click', runDemoMode);
@@ -626,8 +696,7 @@ els.demoBtn.addEventListener('click', runDemoMode);
   if (!isSpeechRecognitionSupported()) {
     els.browserBanner.classList.remove('hidden');
   }
+  await Promise.all([loadDocuments(), loadAuthorities()]);
   applyLocaleUi();
-  renderProgress();
-  await loadAuthorities();
-  await refreshStatusBadge();
+  showPhase('language');
 })();

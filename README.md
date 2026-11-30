@@ -14,8 +14,26 @@ Filing an RTI application is one of the most powerful civic tools in India, yet 
 
 **BoloHak** is built for everyday Indian citizens, community volunteers, and legal-aid clinics using budget Android phones.
 
+## Supported Documents
+
+| Document Type | ID | Addressee | Legal / Portal Reference |
+| :--- | :--- | :--- | :--- |
+| **RTI Application** | `rti` | Public Information Officer (PIO) | Section 6(1), RTI Act, 2005 |
+| **RTI First Appeal** | `rti_appeal` | First Appellate Authority (FAA) | Section 19(1), RTI Act, 2005 |
+| **Consumer Complaint** | `consumer` | Seller / Service Provider | Consumer Protection Act, 2019 (15-day notice, e-Daakhil, Helpline 1915) |
+| **Police Complaint Letter** | `police` | Station House Officer (SHO) | Factual complaint (not an FIR); emergency 112 |
+| **Public Grievance Letter** | `grievance` | Matched Public Authority (`authorities.json`) | CPGRAMS (`pgportal.gov.in`) / State portals / RTI follow-up |
+
+## How to Add a New Document Type
+
+The frontend dynamically loads document metadata and step prompts from `GET /api/documents` and `GET /api/documents/:id` — **no frontend code changes are required**:
+
+1. Create `server/documents/<your_id>.js` exporting `id`, `icon`, `names` (`en`/`hi`/`ml`), `descriptions` (`en`/`hi`/`ml`), `steps`, `buildLetter(answers, language, extras)`, and `nextStepsBox(language)`.
+2. Register the module in `server/documents/index.js` inside `REGISTRY`.
+3. (Optional) Add preset demo data in `public/js/demo.js`.
+
 ## Demo
-> **[Demo GIF Placeholder]** — *Record a 20-second clip of Demo Mode running in Malayalam/Hindi and producing the printable RTI letter.*
+> **[Demo GIF Placeholder]** — *Record a 20-second clip of Demo Mode running in Malayalam/Hindi and producing a printable letter.*
 
 ---
 
@@ -92,9 +110,10 @@ flowchart LR
 - **Browser speech support**: Best experienced in Chrome or Edge; other browsers automatically show a banner and typed-input fallback.
 
 ## Roadmap
-- **More civic document types**: Consumer forum complaints, police FIR/GD drafts, and municipal grievance letters.
-- **WhatsApp voice-note bot**: Forward a voice note in any Indian language and receive a ready-to-print RTI PDF.
+- **Indic speech upgrade**: Swap Web Speech API for Bhashini / Sarvam Indic ASR & TTS for budget Android phones.
+- **WhatsApp voice-note bot**: Forward a voice note in any Indian language and receive a ready-to-print PDF.
 - **Offline mode**: On-device keyword matching and PWA caching for low-connectivity rural areas.
+- **More document templates**: Municipal building/sanitation permits, pension/ration appeals, and labour wage claims.
 
 ## License
 [MIT](LICENSE)

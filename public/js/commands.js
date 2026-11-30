@@ -31,20 +31,44 @@ export const COMMAND_MAP = {
     en: ['change problem', 'edit problem', 'wrong problem', 'change issue', 're-record'],
     hi: ['समस्या बदलो', 'समस्या बदलें', 'सवाल बदलो', 'समस्या सुधारें'],
     ml: ['പ്രശ്നം മാറ്റുക', 'പ്രശ്നം തിരുത്തുക']
+  },
+  change_phone: {
+    en: ['change phone', 'edit phone', 'change number'],
+    hi: ['फ़ोन बदलो', 'नंबर बदलो'],
+    ml: ['ഫോൺ മാറ്റുക', 'നമ്പർ മാറ്റുക']
+  },
+  change_date: {
+    en: ['change date', 'edit date'],
+    hi: ['तारीख बदलो', 'तारीख बदलें'],
+    ml: ['തീയതി മാറ്റുക']
+  },
+  change_place: {
+    en: ['change place', 'edit place', 'change location'],
+    hi: ['स्थान बदलो', 'जगह बदलो'],
+    ml: ['സ്ഥലം മാറ്റുക']
   }
 };
 
 /**
  * Match a spoken or typed input against known commands across all 3 languages.
  * @param {string} input
- * @returns {'yes'|'confirm'|'skip'|'change_name'|'change_address'|'change_problem'|null}
+ * @returns {string|null}
  */
 export function parseCommand(input) {
   const text = (input || '').toLowerCase().trim();
   if (!text) return null;
 
-  // Check multi-word change_* commands first so they aren't shadowed by 'yes'
-  const order = ['change_name', 'change_address', 'change_problem', 'confirm', 'skip', 'yes'];
+  const order = [
+    'change_name',
+    'change_address',
+    'change_problem',
+    'change_phone',
+    'change_date',
+    'change_place',
+    'confirm',
+    'skip',
+    'yes'
+  ];
 
   for (const cmd of order) {
     const langGroups = COMMAND_MAP[cmd];
@@ -54,6 +78,43 @@ export function parseCommand(input) {
         if (text === p || text.includes(p)) {
           return cmd;
         }
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Match a "change <step label>" voice command dynamically against current document steps.
+ * @param {string} input
+ * @param {Array<object>} steps
+ * @param {string} language
+ * @returns {string|null} step.id or null
+ */
+export function matchChangeStepCommand(input, steps = [], language = 'en') {
+  const cmd = parseCommand(input);
+  if (cmd && cmd.startsWith('change_')) {
+    const target = cmd.replace('change_', '');
+    const found = steps.find(
+      (s) =>
+        s.id.toLowerCase().includes(target) ||
+        (s.labels?.en || '').toLowerCase().includes(target)
+    );
+    if (found) return found.id;
+  }
+
+  const lower = (input || '').toLowerCase();
+  if (
+    lower.includes('change ') ||
+    lower.includes('edit ') ||
+    lower.includes('बदल') ||
+    lower.includes('മാറ്റുക')
+  ) {
+    for (const s of steps) {
+      const lbl = (s.labels?.[language] || s.labels?.en || '').toLowerCase();
+      if (lbl && lower.includes(lbl)) {
+        return s.id;
       }
     }
   }

@@ -2,7 +2,7 @@ services:
   bolohak:
     build: .
     ports:
-      - "8080:8080"
+      - "${HOST_PORT:-8080}:8080"
     environment:
       - PORT=8080
       - LLM_BASE_URL=${LLM_BASE_URL:-https://api.openai.com/v1}

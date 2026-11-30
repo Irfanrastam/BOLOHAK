@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { matchDepartment, getAuthorities } from '../server/matcher.js';
 import { draftQuestions as templateDraft } from '../server/drafting/template.js';
 import { buildRtiLetter, getDraftingStatus } from '../server/drafting/index.js';
+import { getDocument, getDocumentDefinition, listDocuments } from '../server/documents/index.js';
 
 describe('Department Matcher', () => {
   it('loads around 15 authorities from authorities.json', () => {
@@ -100,5 +101,154 @@ describe('Template Drafting Engine', () => {
     assert.equal(status.drafting, 'template');
     assert.equal(status.llmKeySet, false);
     if (prev !== undefined) process.env.LLM_API_KEY = prev;
+  });
+});
+
+describe('Document Registry & Multi-Document Builders', () => {
+  it('lists all 5 supported document types with localized metadata', () => {
+    const docs = listDocuments();
+    assert.equal(docs.length, 5);
+    const ids = docs.map((d) => d.id);
+    assert.deepEqual(ids, ['rti', 'rti_appeal', 'consumer', 'police', 'grievance']);
+    for (const d of docs) {
+      assert.ok(d.names.en && d.names.hi && d.names.ml);
+      assert.ok(d.descriptions.en && d.descriptions.hi && d.descriptions.ml);
+    }
+  });
+
+  it('returns full step definitions for GET /api/documents/:id and null for unknown', () => {
+    const def = getDocumentDefinition('consumer');
+    assert.ok(def && Array.isArray(def.steps) && def.steps.length === 8);
+    assert.equal(getDocumentDefinition('nonexistent'), null);
+  });
+
+  it('builds RTI First Appeal letter in English and Hindi', () => {
+    const appeal = getDocument('rti_appeal');
+    const enRes = appeal.buildLetter(
+      {
+        originalDate: '01 Oct 2026',
+        pioOrDept: 'PWD Bengaluru',
+        grounds: 'No reply in 30 days',
+        name: 'Aarav',
+        address: 'MG Road'
+      },
+      'en'
+    );
+    assert.ok(enRes.letterText.includes('First Appellate Authority'));
+    assert.ok(enRes.letterText.includes('Section 19(1)'));
+
+    const hiRes = appeal.buildLetter(
+      {
+        originalDate: '01 अक्टूबर 2026',
+        pioOrDept: 'लोक निर्माण विभाग',
+        grounds: '30 दिन में कोई जवाब नहीं मिला',
+        name: 'प्रिया वर्मा',
+        address: 'लखनऊ'
+      },
+      'hi'
+    );
+    assert.ok(hiRes.summary.includes('धारा 19(1)'));
+    assert.ok(appeal.nextStepsBox('hi').items.length >= 3);
+  });
+
+  it('builds Consumer Complaint letter with 15-day notice and Malayalam summary', () => {
+    const consumer = getDocument('consumer');
+    const enRes = consumer.buildLetter(
+      {
+        itemOrService: 'Washing Machine',
+        seller: 'Apex Appliances',
+        purchaseDate: '10 Oct 2026',
+        amountPaid: 'Rs. 22,000',
+        issue: 'Motor failed within one week',
+        relief: 'Full refund',
+        name: 'Meera Nair',
+        address: 'Kochi'
+      },
+      'en'
+    );
+    assert.ok(enRes.letterText.includes('Consumer Protection Act, 2019'));
+    assert.ok(enRes.letterText.includes('15 days'));
+    assert.ok(consumer.nextStepsBox('en').items.some((i) => i.includes('1915')));
+
+    const mlRes = consumer.buildLetter(
+      {
+        itemOrService: 'ടിവി',
+        seller: 'മെട്രോ ഇലക്ട്രോണിക്സ്',
+        purchaseDate: '15 ഒക്ടോബർ 2026',
+        amountPaid: '28,500 രൂപ',
+        issue: 'ഡിസ്പ്ലേ കേടായി',
+        relief: 'റീഫണ്ട്',
+        name: 'അനിൽ കുമാർ',
+        address: 'പാലക്കാട്'
+      },
+      'ml'
+    );
+    assert.ok(mlRes.summary.includes('ഉപഭോക്തൃ സംരക്ഷണ നിയമം'));
+  });
+
+  it('builds Police Complaint letter with neutral wording and non-FIR note', () => {
+    const police = getDocument('police');
+    const enRes = police.buildLetter(
+      {
+        incidentType: 'Lost phone',
+        dateTime: '28 Nov 2026 5 PM',
+        place: 'Bus Stand',
+        narrative: 'Phone went missing from bag',
+        personsInvolved: '',
+        name: 'Rohan',
+        address: 'Ernakulam',
+        phone: '9876543210'
+      },
+      'en'
+    );
+    assert.ok(enRes.letterText.includes('Station House Officer'));
+    assert.ok(enRes.letterText.includes('not an FIR'));
+    assert.ok(police.nextStepsBox('en').items.some((i) => i.includes('112')));
+
+    const hiRes = police.buildLetter(
+      {
+        incidentType: 'मोबाइल गुम',
+        dateTime: '28 नवंबर',
+        place: 'लखनऊ',
+        narrative: 'मोबाइल गुम हो गया',
+        name: 'राजेश',
+        address: 'लखनऊ',
+        phone: '9876543210'
+      },
+      'hi'
+    );
+    assert.ok(hiRes.summary.includes('FIR नहीं'));
+  });
+
+  it('builds Public Grievance letter matched to authorities.json in Hindi and Malayalam', () => {
+    const grievance = getDocument('grievance');
+    const hiRes = grievance.buildLetter(
+      {
+        problem: 'पानी की पाइपलाइन टूटी है और गंदा पानी आ रहा है',
+        location: 'वार्ड 8, लखनऊ',
+        sinceWhen: '14 नवंबर',
+        earlierComplaints: '',
+        actionWanted: 'पाइपलाइन की मरम्मत',
+        name: 'प्रिया वर्मा',
+        address: 'लखनऊ'
+      },
+      'hi'
+    );
+    assert.equal(hiRes.department.id, 'water');
+    assert.ok(hiRes.letterText.includes('Water Authority'));
+
+    const mlRes = grievance.buildLetter(
+      {
+        problem: 'റോഡിൽ വലിയ കുഴികളാണ്',
+        location: 'വാർഡ് 12, പാലക്കാട്',
+        sinceWhen: '14 നവംബർ',
+        actionWanted: 'റോഡ് നന്നാക്കുക',
+        name: 'അനിൽ കുമാർ',
+        address: 'പാലക്കാട്'
+      },
+      'ml'
+    );
+    assert.equal(mlRes.department.id, 'pwd');
+    assert.ok(grievance.nextStepsBox('ml').items.some((i) => i.includes('CPGRAMS')));
   });
 });
